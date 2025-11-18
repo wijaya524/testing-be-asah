@@ -1,0 +1,334 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("MIGRATE_DATABASE_URL")
+}
+
+// -----------------------------
+// Enums (optional — change as needed)
+// -----------------------------
+enum UserRole {
+  ADMIN
+  INSTRUCTOR
+  DEVELOPER
+  STUDENT
+  GUEST
+}
+
+enum JourneyType {
+  REGULAR
+  SCREENING
+  DISCOUNT
+}
+
+enum Difficulty {
+  BEGINNER
+  INTERMEDIATE
+  ADVANCED
+}
+
+enum TutorialType {
+  ARTICLE
+  QUIZ
+  SUBMISSION
+  VIDEO
+  ASSIGNMENT
+}
+
+enum SubmissionStatus {
+  SUBMITTED
+  UNDER_REVIEW
+  PASSED
+  FAILED
+  REVISION_REQUESTED
+}
+
+enum ExamStatus {
+  PENDING
+  ONGOING
+  FINISHED
+  CANCELLED
+}
+
+// =======================================
+// USERS
+// =======================================
+model User {
+  id                         Int       @id @default(autoincrement())
+  display_name               String?
+  name                       String?
+  email                      String    @unique
+  phone                      String?
+  user_role                  UserRole? @map("user_role")
+  user_verification_status   String?
+  created_at                 DateTime  @default(now())
+  updated_at                 DateTime  @updatedAt
+  deleted_at                 DateTime?
+  remember_token             String?
+  image_path                 String?
+  city                       String?
+  city_id                    Int?
+  custom_city                String?
+  unsubscribe_link           String?
+  tz                         String?
+  verified_at                DateTime?
+  ama                        String?
+  phone_verification_status  String?
+  phone_verified_with        String?
+  verified_certificate_name  String?
+  verified_identity_document String?
+
+  // RELATIONS
+  city_relation   City?     @relation(fields: [city_id], references: [id])
+
+  instructor_journeys  DeveloperJourney[] @relation("InstructorJourney")
+  reviewer_journeys    DeveloperJourney[] @relation("ReviewerJourney")
+  author_tutorials     DeveloperJourneyTutorial[] @relation("TutorialAuthor")
+  journey_trackings    DeveloperJourneyTracking[]
+  submissions          DeveloperJourneySubmission[] @relation("Submitter")
+  review_submissions   DeveloperJourneySubmission[] @relation("Reviewer")
+  completions          DeveloperJourneyCompletion[]
+  exam_registrations   ExamRegistration[] @relation("Examinee")
+}
+
+// =======================================
+// CITIES (FK dari users.city_id)
+// =======================================
+model City {
+  id    Int    @id @default(autoincrement())
+  name  String
+
+  users User[]
+}
+
+
+// =======================================
+// PLATFORMS
+// =======================================
+model Platform {
+  id       Int               @id @default(autoincrement())
+  name     String
+  journeys DeveloperJourney[]
+}
+
+// =======================================
+// INSTALLMENT PLANS
+// =======================================
+model InstallmentPlan {
+  id       Int               @id @default(autoincrement())
+  name     String?
+  details  String?
+  journeys DeveloperJourney[]
+}
+
+
+// =======================================
+// DEVELOPER JOURNEYS
+// =======================================
+model DeveloperJourney {
+  id                  Int       @id @default(autoincrement())
+  name                String
+  summary             String?
+  point               Int?
+  required_point      Int?
+  xp                  Int?
+  required_xp         Int?
+  difficulty          Difficulty?
+  image_path          String?
+  status              String?
+  listed              Boolean?  @default(true)
+  created_at          DateTime  @default(now())
+  updated_at          DateTime  @updatedAt
+  description         String?
+  logo_path           String?
+  banner_path         String?
+  platform_id         Int? 
+  instructor_id       Int?
+  reviewer_id         Int?
+  deadline            DateTime?
+  trial_deadline      DateTime?
+  reviewer_incentive  Int?
+  type                JourneyType?
+  discount            Int?
+  discount_ends_at    DateTime?
+  media_cover         String?
+  installment_plan_id Int?
+  graduation          String?
+  position            Int?
+  hours_to_study      Int?
+  video_subtitle      String?
+  partner_logo        String?
+  teaching_methods    String[]    // stored as Postgres text[]
+
+  // Relations
+  platform         Platform?          @relation(fields: [platform_id], references: [id])
+  installment_plan InstallmentPlan?   @relation(fields: [installment_plan_id], references: [id])
+
+  instructor User? @relation("InstructorJourney", fields: [instructor_id], references: [id])
+  reviewer   User? @relation("ReviewerJourney", fields: [reviewer_id], references: [id])
+
+  tutorials     DeveloperJourneyTutorial[]
+  trackings     DeveloperJourneyTracking[]
+  submissions   DeveloperJourneySubmission[]
+  completions   DeveloperJourneyCompletion[]
+  exam_regs     ExamRegistration[]
+}
+
+
+// =======================================
+// DEVELOPER JOURNEY TUTORIALS
+// =======================================
+model DeveloperJourneyTutorial {
+  id                       Int      @id @default(autoincrement())
+  developer_journey_id     Int
+  title                    String
+  type                     TutorialType
+  content                  String?
+  requirements             String?
+  submit_only_requirements Boolean?
+  position                 Int?
+  status                   String?
+  created_at               DateTime @default(now())
+  updated_at               DateTime @updatedAt
+  trial                    Boolean? @default(false)
+  author_id                Int?
+  is_main_module           Boolean?
+
+  journey DeveloperJourney @relation(fields: [developer_journey_id], references: [id])
+  author  User?           @relation("TutorialAuthor", fields: [author_id], references: [id])
+
+  trackings     DeveloperJourneyTracking[]
+  submissions   DeveloperJourneySubmission[]
+  exam_regs     ExamRegistration[]
+}
+
+
+// =======================================
+// DEVELOPER JOURNEY TRACKINGS
+// =======================================
+model DeveloperJourneyTracking {
+  id                            Int       @id @default(autoincrement())
+  journey_id                    Int
+  tutorial_id                   Int
+  developer_id                  Int
+  status                        String?
+  last_viewed                   DateTime?
+  first_opened_at               DateTime?
+  completed_at                  DateTime?
+  developer_journey_status_hash String?
+
+  journey    DeveloperJourney          @relation(fields: [journey_id], references: [id])
+  tutorial   DeveloperJourneyTutorial  @relation(fields: [tutorial_id], references: [id])
+  developer  User                     @relation(fields: [developer_id], references: [id])
+}
+
+
+// =======================================
+// DEVELOPER JOURNEY SUBMISSIONS
+// =======================================
+model DeveloperJourneySubmission {
+  id                   Int      @id @default(autoincrement())
+  journey_id           Int
+  tutorial_id          Int
+  submitter_id         Int
+  version_id           Int?
+  app_link             String?
+  app_comment          String?
+  status               SubmissionStatus?
+  as_trial_subscriber  Boolean?
+  created_at           DateTime @default(now())
+  updated_at           DateTime @updatedAt
+  admin_comment        String?
+  reviewer_id          Int?
+  current_reviewer     String?
+  started_review_at    DateTime?
+  ended_review_at      DateTime?
+  rating               Int?
+  note                 String?
+  first_opened_at      DateTime?
+  submission_duration  Int?
+  pass_auto_checker    Boolean?
+
+  journey  DeveloperJourney           @relation(fields: [journey_id], references: [id])
+  tutorial DeveloperJourneyTutorial   @relation(fields: [tutorial_id], references: [id])
+  submitter User                      @relation("Submitter", fields: [submitter_id], references: [id])
+  reviewer  User?                     @relation("Reviewer", fields: [reviewer_id], references: [id])
+}
+
+
+// =======================================
+// DEVELOPER JOURNEY COMPLETIONS
+// =======================================
+model DeveloperJourneyCompletion {
+  id                    Int      @id @default(autoincrement())
+  user_id               Int
+  journey_id            Int
+  created_at            DateTime @default(now())
+  updated_at            DateTime @updatedAt
+  enrolling_times       Int?
+  enrollments_at        Json?    // changed to Json to store array of timestamps
+  last_enrolled_at      DateTime?
+  study_duration        Int?
+  avg_submission_rating Float?
+
+  user    User             @relation(fields: [user_id], references: [id])
+  journey DeveloperJourney @relation(fields: [journey_id], references: [id])
+}
+
+
+// =======================================
+// EXAM MODULES
+// =======================================
+model ExamModule {
+  id            Int               @id @default(autoincrement())
+  name          String
+  description   String?
+  registrations ExamRegistration[]
+}
+
+
+// =======================================
+// EXAM REGISTRATIONS
+// =======================================
+model ExamRegistration {
+  id               Int                      @id @default(autoincrement())
+  exam_module_id   Int?
+  tutorial_id      Int?
+  examinees_id     Int
+  status           ExamStatus?
+  created_at       DateTime                 @default(now())
+  updated_at       DateTime                 @updatedAt
+  deadline_at      DateTime?
+  retake_limit_at  DateTime?
+  exam_finished_at DateTime?
+  deleted_at       DateTime?
+
+  exam_module ExamModule?              @relation(fields: [exam_module_id], references: [id])
+  examinee    User                     @relation("Examinee", fields: [examinees_id], references: [id])
+  tutorial    DeveloperJourneyTutorial? @relation(fields: [tutorial_id], references: [id])
+
+  // FIXED RELATION
+  journey_id  Int?
+  journey     DeveloperJourney?         @relation(fields: [journey_id], references: [id])
+
+  result ExamResult?
+}
+
+
+// =======================================
+// EXAM RESULTS
+// =======================================
+model ExamResult {
+  id                   Int       @id @default(autoincrement())
+  exam_registration_id Int       @unique
+  total_questions      Int?
+  score                Int?
+  is_passed            Boolean?
+  created_at           DateTime  @default(now())
+  look_report_at       DateTime?
+
+  registration ExamRegistration @relation(fields: [exam_registration_id], references: [id])
+}

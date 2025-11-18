@@ -1,0 +1,106 @@
+@import "tailwindcss";
+@plugin '@tailwindcss/typography';
+
+.tiptap {
+  outline: none;
+  font-size: 0.875rem; /* text-sm */
+  line-height: 1.6;
+  color: #020617; /* slate-950/900-ish */
+}
+
+/* Paragraph */
+.tiptap p {
+  margin-top: 0.25rem;
+  margin-bottom: 0.25rem;
+}
+
+/* Heading */
+.tiptap h1 {
+  margin-top: 1rem;
+  margin-bottom: 0.25rem;
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.tiptap h2 {
+  margin-top: 0.85rem;
+  margin-bottom: 0.25rem;
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+
+.tiptap h3 {
+  margin-top: 0.75rem;
+  margin-bottom: 0.25rem;
+  font-size: 1.05rem;
+  font-weight: 500;
+}
+
+/* List */
+.tiptap ul,
+.tiptap ol {
+  margin: 0.4rem 0;
+  padding-left: 1.25rem;
+}
+
+.tiptap li {
+  margin: 0.15rem 0;
+}
+
+/* Blockquote */
+.tiptap blockquote {
+  margin: 0.6rem 0;
+  padding-left: 0.75rem;
+  border-left: 2px solid #e2e8f0; /* slate-200 */
+  color: #475569; /* slate-600 */
+  font-style: italic;
+}
+
+/* Inline code */
+.tiptap code {
+  font-size: 0.75rem;
+  background-color: #e5e7eb; /* slate-200 */
+  padding: 0.15rem 0.35rem;
+  border-radius: 999px;
+}
+
+/* Code block */
+.tiptap pre {
+  margin: 0.6rem 0;
+  padding: 0.75rem 0.85rem;
+  border-radius: 0.75rem;
+  background-color: #020617; /* slate-950 */
+  color: #e5e7eb; /* slate-200 */
+  font-size: 0.75rem;
+  overflow-x: auto;
+}
+
+/* Hilangkan outline jelek default */
+.tiptap:focus-visible {
+  outline: none;
+}
+
+:root {
+  --background: #ffffff;
+  --foreground: #171717;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0a0a0a;
+    --foreground: #ededed;
+  }
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: Arial, Helvetica, sans-serif;
+}
